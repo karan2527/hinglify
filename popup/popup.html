@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hinglify</title><link rel="stylesheet" href="../utils/glass.css"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <div class="backdrop" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+  <main>
+    <header>
+      <div class="brand"><img class="logo" src="../icons/icon128.png" alt=""><div><h1>Hinglify</h1><p>English → natural Hinglish</p></div></div>
+      <div class="header-actions"><span id="header-status" class="status-pill">Idle</span><button id="theme-toggle" class="icon-button" type="button" aria-label="Switch theme" title="Switch theme">☾</button></div>
+    </header>
+
+    <section class="glass hero">
+      <div class="hero-top">
+        <div><span class="eyebrow">THIS PAGE</span><h2>Hinglish mode</h2><p id="hero-copy">Convert the whole page while keeping its layout intact.</p></div>
+        <label class="toggle big" for="toggle"><input id="toggle" type="checkbox" role="switch" aria-label="Hinglish mode for this page"><span class="switch"></span></label>
+      </div>
+      <div class="progress" id="progress" hidden><span></span></div>
+      <div class="hero-meta"><span id="count">0 blocks converted</span><span id="engine-chip" class="chip">Engine: …</span></div>
+    </section>
+
+    <section class="glass lookup">
+      <span class="eyebrow">WORD MEANING</span>
+      <form id="lookup-form" class="search"><input id="lookup-input" type="search" placeholder="Type a word, e.g. resilient" autocomplete="off" aria-label="Word to look up"><button class="primary" type="submit">Explain</button></form>
+      <div id="lookup-result" class="result" hidden></div>
+      <p class="hint">Tip: select any word on a page and click <b>✦ Meaning</b>, or press <kbd>Alt</kbd>+<kbd>M</kbd>.</p>
+    </section>
+
+    <section class="glass quick">
+      <label class="row" for="bubble-toggle"><span><b>Meaning bubble</b><small>Show ✦ Meaning when you select text</small></span><span class="toggle"><input id="bubble-toggle" type="checkbox" role="switch"><span class="switch"></span></span></label>
+      <label class="row" for="site-toggle"><span><b>Always on for <span id="site-name">this site</span></b><small>Convert this site automatically</small></span><span class="toggle"><input id="site-toggle" type="checkbox" role="switch"><span class="switch"></span></span></label>
+    </section>
+
+    <p id="status" class="sr-only" role="status">Idle</p>
+    <footer><button id="settings" class="link-button" type="button">⚙ Settings</button><span><kbd>Alt</kbd>+<kbd>H</kbd> toggle · v0.2.0</span></footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

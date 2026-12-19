@@ -1,0 +1,30 @@
+body { min-height: 100vh; }
+main { max-width: 720px; margin: 0 auto; padding: 36px 20px 60px; display: grid; gap: 16px; }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 8px 22px rgba(124,58,237,.45); }
+h1 { margin: 0; font-size: 24px; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.panel { padding: 22px; }
+h2 { margin: 6px 0 14px; font-size: 19px; }
+.engines { display: grid; gap: 10px; }
+.engine { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); cursor: pointer; transition: border-color .2s, background .2s; }
+.engine:hover { border-color: var(--accent); }
+.engine:has(input:checked) { border-color: var(--accent); background: var(--glass-strong); box-shadow: 0 0 0 1px var(--accent) inset; }
+.engine input { margin-top: 3px; accent-color: var(--accent); }
+.engine b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.engine em { font-style: normal; font-weight: 650; }
+.engine small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.chip[data-state="available"] { color: var(--good); border-color: rgba(52,211,153,.45); }
+.chip[data-state="unavailable"] { color: var(--bad); border-color: rgba(248,113,113,.35); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.status { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: var(--muted); white-space: pre-line; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; cursor: pointer; }
+.row + .row { border-top: 1px solid var(--line); }
+.row b { display: block; font-size: 14px; }
+.row small { color: var(--muted); font-size: 12px; }
+.small { font-size: 12.5px; line-height: 1.55; }
+code { font-size: 11.5px; padding: 1px 5px; border-radius: 5px; background: var(--glass-strong); }
+.sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sites li { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); font-size: 13px; }
+.sites button { border: 0; background: none; color: var(--bad); cursor: pointer; font-weight: 700; }

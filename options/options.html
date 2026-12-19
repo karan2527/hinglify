@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hinglify Settings</title><link rel="stylesheet" href="../utils/glass.css"><link rel="stylesheet" href="options.css"></head>
+<body>
+  <div class="backdrop" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+  <main>
+    <header>
+      <div class="brand"><img class="logo" src="../icons/icon128.png" alt=""><div><h1>Hinglify</h1><p>Settings, engines &amp; privacy</p></div></div>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch theme" title="Switch theme">☾</button>
+    </header>
+
+    <section class="glass panel">
+      <span class="eyebrow">TRANSLATION ENGINE</span>
+      <h2>How Hinglify translates</h2>
+      <div class="engines" role="radiogroup" aria-label="Translation engine">
+        <label class="engine"><input type="radio" name="engine" value="auto"><span><b>Auto <em class="chip accent">Recommended</em></b><small>Uses on-device AI when your Chrome has it, otherwise the free cloud API, with the offline translator as a backup.</small></span></label>
+        <label class="engine"><input type="radio" name="engine" value="ondevice-ai"><span><b>On-device AI <em class="chip" data-status="ai">checking…</em></b><small>Chrome's built-in Gemini Nano. Best, natural Hinglish. Free, private, offline, no limits. Needs a capable computer.</small></span></label>
+        <label class="engine"><input type="radio" name="engine" value="chrome-translator"><span><b>Chrome offline translator <em class="chip" data-status="translator">checking…</em></b><small>Chrome's built-in English → Hindi translator, romanized on your device. Works on more computers; a bit more formal.</small></span></label>
+        <label class="engine"><input type="radio" name="engine" value="cloud"><span><b>Free cloud API</b><small>englishtohinglish.com. No key needed. Page text is sent to their server. Limit 30 requests/minute.</small></span></label>
+      </div>
+      <div class="actions">
+        <button id="setup" class="primary" type="button">Download on-device engines</button>
+        <button id="test" class="secondary" type="button">Test translation</button>
+        <button id="clear-cache" class="secondary" type="button">Clear saved translations</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="glass panel">
+      <span class="eyebrow">WORD MEANINGS</span>
+      <h2>Select a word, get its meaning</h2>
+      <label class="row" for="bubble"><span><b>Show the ✦ Meaning bubble</b><small>Appears above selected text on pages where Hinglify is loaded.</small></span><span class="toggle"><input id="bubble" type="checkbox" role="switch"><span class="switch"></span></span></label>
+      <label class="row" for="everywhere"><span><b>Work on every website</b><small>Loads the meaning bubble on all sites without opening the popup first. Chrome will ask to allow access to all sites.</small></span><span class="toggle"><input id="everywhere" type="checkbox" role="switch"><span class="switch"></span></span></label>
+      <p class="muted small">You can always right-click a selection and choose <b>Hinglify: meaning</b>, or press <kbd>Alt</kbd>+<kbd>M</kbd>.</p>
+    </section>
+
+    <section class="glass panel">
+      <span class="eyebrow">ALWAYS-ON SITES</span>
+      <h2>Sites converted automatically</h2>
+      <ul id="sites" class="sites"></ul>
+      <p id="no-sites" class="muted small">No sites yet. Turn on “Always on for this site” in the popup.</p>
+    </section>
+
+    <section class="glass panel">
+      <span class="eyebrow">SHORTCUTS &amp; PRIVACY</span>
+      <p class="small"><kbd>Alt</kbd>+<kbd>H</kbd> toggles Hinglish on the current page. <kbd>Alt</kbd>+<kbd>M</kbd> explains the selected word. Change them at <code>chrome://extensions/shortcuts</code>.</p>
+      <p class="muted small">On-device engines keep everything on your computer. The cloud API receives the page text you convert. Word meanings come from the Free Dictionary API (dictionaryapi.dev). Hinglify has no account, no tracking and no ads.</p>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
