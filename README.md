@@ -1,30 +1,91 @@
+<div align="center">
+
+<img src="icons/icon128.png" width="84" alt="Hinglify logo">
+
 # Hinglify
 
-Hinglify is a Chrome extension that turns English webpages into natural **Hinglish** (Hindi written in Roman letters, mixed with everyday English), and explains any word you select in **Hinglish and English**.
+**Read any English webpage in casual Hinglish, and understand any word in one click.**
+
+*"From this we understand that…" → "Iss se hum ye samajhte hain ki…"*
+
+![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-black?logo=googlechrome&logoColor=white)
+![Version](https://img.shields.io/badge/version-0.3.0-555)
+![Free](https://img.shields.io/badge/cost-free-333)
+
+</div>
+
+---
 
 ## Features
 
-- **Hinglish mode**: one toggle converts the whole page and keeps its layout, links and forms working. New content (infinite scroll, SPAs) is converted too.
-- **Compare with the original**: a floating glass pill shows progress and lets you flip between Hinglish and the original text.
-- **Word meaning**: select a word and click **✦ Meaning** (or right-click → *Hinglify: meaning*, or press `Alt+M`). You get the closest Hindi word, a Hinglish explanation, the English definition, examples, pronunciation and similar words.
-- **Selection to Hinglish**: select a sentence and click **Hinglish** to convert just that part.
-- **Always on for a site**: convert chosen sites automatically on every visit.
-- **Free engines with automatic fallback**:
-  0. Google Gemini with your own free API key: fastest, most natural casual Hinglish ("iss se hum ye samajhte hain ki…"), a whole page in seconds.
-  1. Chrome's built-in on-device AI (Gemini Nano): best quality, free, private, offline, no limits.
-  2. The free englishtohinglish.com API: no key, works on any computer (30 requests/minute).
-  3. Chrome's built-in offline Translator (English → Hindi), romanized locally.
-- Saved translations, so pages you revisit don't use API calls again.
-- Black and grey glass UI with dark and light themes. Shortcuts: `Alt+H` (toggle page), `Alt+M` (meaning).
+- **One-click Hinglish mode**: Converts the whole page into chat-style Hinglish while links, buttons, forms and layout keep working. Content that loads later (infinite scroll, SPAs) is converted too.
+- **Compare with original**: A floating glass pill shows progress and flips between Hinglish and the original English.
+- **Word meaning**: Select a word → **Meaning**. Get the Hindi word (Roman + Devanagari), a Hinglish explanation, the English definition, examples in both languages, pronunciation and similar words.
+- **Selection to Hinglish**: Convert just one selected sentence.
+- **Always on for a site**: Chosen sites are converted automatically on every visit.
+- **Fast**: Large batches sent in parallel, text you can see first, and saved translations so revisits are instant.
+- **Smart engine choice**: Gemini (free key) → Chrome's on-device AI → free cloud API → Chrome's offline translator, with automatic fallback.
+- **Black glass UI**: Frosted black and grey design, with a light theme too.
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><b>Before</b><br><img src="docs/screenshots/before.png" alt="Page in English"></td>
+<td width="50%"><b>After: Hinglish mode</b><br><img src="docs/screenshots/page-hinglish.png" alt="Page in Hinglish"></td>
+</tr>
+<tr>
+<td colspan="2"><b>Select a word → meaning in Hinglish and English</b><br><img src="docs/screenshots/meaning-card.png" alt="Meaning card"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><b>Popup (dark)</b><br><img src="docs/screenshots/popup-dark.png" width="260" alt="Popup dark"></td>
+<td align="center"><b>Popup (light)</b><br><img src="docs/screenshots/popup-light.png" width="260" alt="Popup light"></td>
+<td align="center"><b>Settings</b><br><img src="docs/screenshots/settings.png" width="300" alt="Settings"></td>
+</tr>
+</table>
 
 ## Installation
 
-1. Clone this repository: `git clone https://github.com/USERNAME/hinglify.git`
-2. Open `chrome://extensions/` and turn on **Developer mode**.
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/karan2527/hinglify.git
+   ```
+2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
-4. Pin Hinglify, open any site, click the icon and switch on **Hinglish mode**.
-5. Recommended: get a free key at https://aistudio.google.com/apikey, paste it in **Settings → Gemini API key** and click **Save key**.
-6. Optional, for offline use: open **Settings** and click **Download on-device engines** (needs Chrome 138+ and a capable computer).
+4. Pin Hinglify to the toolbar.
+
+### Recommended: add a free Gemini key (for speed and natural Hinglish)
+
+1. Create a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+2. Open Hinglify **Settings**, paste the key and click **Save key**. A test sentence confirms it works.
+
+Without a key, Hinglify still works using the free cloud API, but it is slower (30 requests/minute) and more formal.
+
+## Usage
+
+| Action | How |
+|---|---|
+| Toggle Hinglish for the page | Popup switch, `Alt + H`, or right-click → *Hinglify: toggle Hinglish* |
+| Meaning of a word | Select it → **Meaning**, `Alt + M`, or right-click → *Hinglify: meaning* |
+| Convert one sentence | Select it → **Hinglish** |
+| Look up any word | Type it in the popup's **Word meaning** box |
+| Compare with English | **Original** button on the floating pill |
+
+Shortcuts can be changed at `chrome://extensions/shortcuts`.
+
+## Translation engines
+
+| Engine | Speed | Hinglish style | Notes |
+|---|---|---|---|
+| **Gemini** (free key) | Fastest | Casual, natural | Recommended. Free tier: Google may use the text you send to improve its products. |
+| **On-device AI** (Gemini Nano) | Fast | Natural | Free, private, offline. Needs Chrome 138+ and a capable PC. Download it from Settings. |
+| **Free cloud API** ([englishtohinglish.com](https://englishtohinglish.com/free-api)) | Slow | Formal | No key needed. 30 requests/minute. |
+| **Chrome offline translator** | Fast | Formal Hindi in Roman letters | Last-resort fallback, romanized on your device. |
+
+**Auto** (the default) picks the best one that's available and falls back automatically if one fails.
 
 ## Project structure
 
@@ -32,25 +93,31 @@ Hinglify is a Chrome extension that turns English webpages into natural **Hingli
 hinglify/
 ├── manifest.json
 ├── background/
-│   ├── service-worker.js   # messages, context menus, shortcuts, tab state
-│   ├── engine.js           # engine chain, word lookup
-│   ├── cache.js            # persistent translation cache
-│   └── engines/cloud.js    # englishtohinglish.com client with rate limiting
-├── offscreen/              # runs Chrome's built-in AI (not available in service workers)
-├── content/content.js      # page conversion, pill, meaning bubble and card
-├── popup/                  # toolbar popup
-├── options/                # settings page
-├── utils/                  # constants, settings, theme, glass.css, on-device AI, Devanagari → Roman
-├── docs/PLAN.md            # roadmap and design notes
-└── tests/test-page.html
+│   ├── service-worker.js     # messages, context menus, shortcuts, tab state
+│   ├── engine.js             # engine chain + word lookup
+│   ├── cache.js              # saved translations
+│   └── engines/
+│       ├── gemini.js         # Gemini API (batched, parallel)
+│       └── cloud.js          # englishtohinglish.com client
+├── content/content.js        # page conversion, pill, meaning bubble and card
+├── offscreen/                # runs Chrome's built-in AI
+├── popup/                    # toolbar popup
+├── options/                  # settings page
+├── utils/                    # settings, theme, glass.css, Hinglish style prompt, Devanagari → Roman
+└── docs/                     # PLAN.md and screenshots
 ```
 
-## Services used
+## Privacy
 
-- [Chrome built-in AI](https://developer.chrome.com/docs/ai/built-in-apis) (Prompt API, Translator API): on your device.
-- [EnglishToHinglish free API](https://englishtohinglish.com/free-api): page text you convert is sent there when this engine is used.
-- [Free Dictionary API](https://dictionaryapi.dev/): English definitions for selected words.
+- No account, no tracking, no ads. Settings and your Gemini key stay in your browser.
+- Page text goes only to the engine you use: Google (Gemini), englishtohinglish.com (cloud API), or nowhere (on-device engines).
+- Word definitions come from the [Free Dictionary API](https://dictionaryapi.dev/).
+- Hinglify only reads a page after you turn it on, use a shortcut or the right-click menu, or allow "work on every site" in Settings.
+
+## Roadmap
+
+See [docs/PLAN.md](docs/PLAN.md) for the design notes and upcoming ideas (word book, read aloud, page summary in Hinglish).
 
 ## Contributing
 
-Suggestions and pull requests are welcome.
+Issues and pull requests are welcome. Fork the repo, create a branch, and open a PR.
