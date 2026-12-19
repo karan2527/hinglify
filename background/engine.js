@@ -1,6 +1,7 @@
 import { DEFAULTS, ENGINES } from "../utils/constants.js";
 import { getSettings } from "../utils/settings.js";
 import { cloudTranslate, cloudTranslateBatch } from "./engines/cloud.js";
+import { geminiTranslateBatch, geminiExplain } from "./engines/gemini.js";
 import { cacheGet, cacheSet } from "./cache.js";
 
 let creatingOffscreen = null;
@@ -33,16 +34,20 @@ export async function onDeviceStatus() {
 
 /** Which engines to try, in order, for the user's setting. */
 async function engineChain() {
-  const { engine } = await getSettings();
+  const settings = await getSettings();
+  const { engine } = settings;
+  const hasGemini = Boolean(settings.geminiKey);
   if (engine === ENGINES.CLOUD) return [ENGINES.CLOUD];
+  if (engine === ENGINES.GEMINI) return hasGemini ? [ENGINES.GEMINI, ENGINES.CLOUD] : [ENGINES.CLOUD];
   const status = await onDeviceStatus();
   const ready = (state) => state === "available";
   if (engine === ENGINES.AI) return ready(status.ai) ? [ENGINES.AI, ENGINES.CLOUD] : [ENGINES.CLOUD];
   if (engine === ENGINES.CHROME_TRANSLATOR) {
     return ready(status.translator) ? [ENGINES.CHROME_TRANSLATOR, ENGINES.CLOUD] : [ENGINES.CLOUD];
   }
-  // Auto: best quality first, then the free API, then the offline translator as a last resort.
+  // Auto: fastest natural Hinglish first, then on-device AI, the free API, and the offline translator.
   const chain = [];
+  if (hasGemini) chain.push(ENGINES.GEMINI);
   if (ready(status.ai)) chain.push(ENGINES.AI);
   chain.push(ENGINES.CLOUD);
   if (ready(status.translator)) chain.push(ENGINES.CHROME_TRANSLATOR);
@@ -54,6 +59,7 @@ export async function activeEngine() {
 }
 
 const runners = {
+  [ENGINES.GEMINI]: async (texts) => geminiTranslateBatch(texts, await getSettings()),
   [ENGINES.AI]: (texts) => offscreen("ai-translate", { texts }),
   [ENGINES.CHROME_TRANSLATOR]: (texts) => offscreen("translator-translate", { texts }),
   [ENGINES.CLOUD]: (texts) => cloudTranslateBatch(texts)
@@ -67,11 +73,10 @@ export async function translateBatch(texts) {
   const chain = await engineChain();
   const unique = [...new Set(texts)];
   const done = new Map();
+  // Only reuse saved results from the preferred engine, so a better engine replaces older, weaker output.
   for (const text of unique) {
-    for (const engine of chain) {
-      const hit = await cacheGet(engine, text);
-      if (hit !== undefined) { done.set(text, hit); break; }
-    }
+    const hit = await cacheGet(chain[0], text);
+    if (hit !== undefined) done.set(text, hit);
   }
   let pending = unique.filter((text) => !done.has(text));
   let lastError = null;
@@ -141,18 +146,22 @@ export async function lookup(rawTerm, context = "") {
   };
   if (english) result.source.push("Free Dictionary API");
 
-  const status = await onDeviceStatus();
-  const { engine } = await getSettings();
-  if (status.ai === "available" && engine !== ENGINES.CLOUD) {
+  const settings = await getSettings();
+  const { engine } = settings;
+  const useGemini = settings.geminiKey && [ENGINES.AUTO, ENGINES.GEMINI].includes(engine);
+  const status = useGemini ? { ai: "unavailable", translator: "unavailable" } : await onDeviceStatus();
+  if (useGemini || (status.ai === "available" && engine !== ENGINES.CLOUD)) {
     try {
-      const ai = await offscreen("ai-explain", { term, context, englishHint: firstDefinition });
+      const ai = useGemini
+        ? await geminiExplain(term, context, firstDefinition, settings)
+        : await offscreen("ai-explain", { term, context, englishHint: firstDefinition });
       result.hinglish = {
         hindiWord: ai.hindiWord, meaning: ai.hinglishMeaning, explanation: ai.hinglishExplanation,
         example: ai.example, exampleHinglish: ai.exampleHinglish
       };
       result.englishSimple = ai.englishMeaning;
       if (!result.synonyms.length) result.synonyms = ai.synonyms || [];
-      result.source.push("On-device AI");
+      result.source.push(useGemini ? "Gemini" : "On-device AI");
       return result;
     } catch (error) {
       console.warn("Hinglify AI explain failed:", error.message);

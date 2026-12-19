@@ -64,6 +64,7 @@ async function init() {
   hostname = state.hostname;
   toggle.checked = Boolean(state.enabled);
   bubbleToggle.checked = state.settings.selectionBubble;
+  $("#speed-hint").hidden = Boolean(state.settings.geminiKey) || !["auto", "gemini"].includes(state.settings.engine);
   siteToggle.checked = state.alwaysOn;
   $("#site-name").textContent = hostname || "this site";
   if (!state.supported) {
@@ -177,6 +178,7 @@ chrome.runtime.onMessage.addListener((message) => {
   if (message.status === "error") showError(message.message);
   if (message.status === "done") refreshStats();
 });
+$("#speed-hint").addEventListener("click", () => chrome.runtime.openOptionsPage());
 $("#settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
 window.addEventListener("pagehide", () => clearInterval(statsTimer));
 init().catch((error) => showError(error.message));

@@ -85,6 +85,7 @@
     return nodes.map((n) => [n, visible(n)]).sort((a, b) => Number(b[1]) - Number(a[1])).map(([n]) => n);
   };
 
+  // Big batches, several in flight at once: the service worker splits them to suit each engine.
   const batches = (nodes) => {
     const result = [];
     let batch = [];
@@ -92,7 +93,7 @@
     for (const node of nodes) {
       const size = node.nodeValue.length;
       if (size > 2000) continue;
-      if (batch.length && (batch.length >= 8 || characters + size > 2000)) {
+      if (batch.length && (batch.length >= 40 || characters + size > 6000)) {
         result.push(batch);
         batch = [];
         characters = 0;
@@ -104,33 +105,46 @@
     return result;
   };
 
+  function applyBatch(batch, texts) {
+    batch.forEach((node, index) => {
+      if (!enabled || !node.isConnected || typeof texts[index] !== "string") return;
+      const original = originals.get(node) ?? node.nodeValue;
+      originals.set(node, original);
+      const leading = original.match(/^\s*/)[0];
+      const trailing = original.match(/\s*$/)[0];
+      const translated = `${leading}${texts[index].trim()}${trailing}`;
+      translations.set(node, translated);
+      if (!peeking) node.nodeValue = translated;
+    });
+    updatePill();
+  }
+
   async function translateNodes(nodes) {
     if (!enabled || translating || !nodes.length) return;
     translating = true;
     updatePill();
-    try {
-      for (const batch of batches(nodes)) {
-        if (!enabled) break;
-        const texts = batch.map((node) => node.nodeValue);
-        const response = await sendMessage({ type: MSG.TRANSLATE, texts });
-        if (!response) return;
-        if (response.error) throw new Error(response.error);
-        if (!Array.isArray(response.texts) || response.texts.length !== batch.length) {
-          throw new Error("The translation service returned an invalid response.");
+    const queue = batches(nodes);
+    let firstError = null;
+    async function worker() {
+      while (enabled && queue.length) {
+        const batch = queue.shift();
+        try {
+          const response = await sendMessage({ type: MSG.TRANSLATE, texts: batch.map((node) => node.nodeValue) });
+          if (!response) { queue.length = 0; return; }
+          if (response.error) throw new Error(response.error);
+          if (!Array.isArray(response.texts) || response.texts.length !== batch.length) {
+            throw new Error("The translation service returned an invalid response.");
+          }
+          lastEngine = response.engine || lastEngine;
+          applyBatch(batch, response.texts);
+        } catch (error) {
+          firstError ||= error;
         }
-        lastEngine = response.engine || lastEngine;
-        batch.forEach((node, index) => {
-          if (!enabled || !node.isConnected) return;
-          const original = originals.get(node) ?? node.nodeValue;
-          originals.set(node, original);
-          const leading = original.match(/^\s*/)[0];
-          const trailing = original.match(/\s*$/)[0];
-          const translated = `${leading}${response.texts[index].trim()}${trailing}`;
-          translations.set(node, translated);
-          if (!peeking) node.nodeValue = translated;
-        });
-        updatePill();
       }
+    }
+    try {
+      await Promise.all([worker(), worker(), worker()]);
+      if (firstError) throw firstError;
       sendMessage({ type: MSG.STATUS, status: "done", count: translations.size }).catch(() => {});
     } catch (error) {
       showPillError(error.message);
@@ -496,11 +510,13 @@
   }
 
   const STYLES = `
-    :host { --glass: rgba(22, 20, 42, .84); --line: rgba(255,255,255,.16); --text: #f5f3ff; --muted: #b7b2d6;
-      --accent: #a78bfa; --accent2: #22d3ee; --chip: rgba(255,255,255,.08); --shadow: 0 18px 50px rgba(8, 6, 30, .45);
+    :host { --glass: rgba(12, 12, 14, .82); --line: rgba(255,255,255,.12); --text: #f4f4f5; --muted: #a1a1aa;
+      --accent: #e4e4e7; --accent2: #a1a1aa; --on-accent: #09090b; --chip: rgba(255,255,255,.07);
+      --shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
       font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); }
-    :host([data-theme="light"]) { --glass: rgba(255,255,255,.86); --line: rgba(120, 110, 200, .22); --text: #1c1838;
-      --muted: #5f5a80; --accent: #6d4aff; --accent2: #0891b2; --chip: rgba(109,74,255,.08); --shadow: 0 18px 50px rgba(60, 50, 140, .22); }
+    :host([data-theme="light"]) { --glass: rgba(250,250,250,.82); --line: rgba(0,0,0,.10); --text: #09090b;
+      --muted: #52525b; --accent: #18181b; --accent2: #52525b; --on-accent: #fafafa; --chip: rgba(0,0,0,.05);
+      --shadow: 0 18px 50px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.7); }
     * { box-sizing: border-box; }
     .glass { font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; letter-spacing: normal;
       position: fixed; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--shadow);
@@ -509,18 +525,18 @@
     .pill { right: 18px; bottom: 18px; left: auto; top: auto; display: flex; align-items: center; gap: 8px;
       padding: 6px 6px 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; animation: rise .25s ease; }
     .pill.error { border-color: #f87171aa; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
-    .dot.busy { background: var(--accent2); box-shadow: 0 0 10px var(--accent2); animation: pulse 1s infinite; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+    .dot.busy { background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 1s infinite; }
     .pill-btn { border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
     .pill-btn:hover { border-color: var(--accent); }
     .pill-btn.ghost { padding: 4px 8px; }
     .bubble { display: flex; gap: 4px; padding: 4px; border-radius: 12px; animation: rise .15s ease; }
     .bubble button { border: 0; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700;
-      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+      background: var(--accent); color: var(--on-accent); }
     .bubble button + button { background: var(--chip); color: var(--text); }
     .card { width: min(360px, calc(100vw - 16px)); max-height: min(440px, calc(100vh - 16px)); display: flex; flex-direction: column;
       border-radius: 18px; overflow: hidden; animation: rise .2s ease; }
-    .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
     .card-head { display: flex; justify-content: space-between; gap: 10px; padding: 14px 14px 10px; border-bottom: 1px solid var(--line); }
     .title { display: flex; flex-direction: column; min-width: 0; }
     .title strong { font-size: 18px; letter-spacing: -.2px; overflow-wrap: anywhere; }
@@ -541,7 +557,7 @@
     .pos { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--accent2); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
     .chip { padding: 3px 9px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); font-size: 12px; }
-    .chip.accent { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: 0; font-weight: 700; }
+    .chip.accent { background: var(--accent); color: var(--on-accent); border: 0; font-weight: 700; }
     .source { font-size: 10px; color: var(--muted); margin-top: 8px; }
     .error-text { color: #fca5a5; }
     .skeleton { padding: 10px 0; display: grid; gap: 8px; }

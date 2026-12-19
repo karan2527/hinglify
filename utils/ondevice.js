@@ -5,6 +5,7 @@
  * Works in extension pages (popup, options, offscreen document), not in the service worker.
  */
 import { devanagariToRoman } from "./devanagari-to-roman.js";
+import { HINGLISH_STYLE } from "./hinglish-style.js";
 
 export const LM_OPTIONS = Object.freeze({
   expectedInputs: [{ type: "text", languages: ["en"] }],
@@ -12,13 +13,7 @@ export const LM_OPTIONS = Object.freeze({
 });
 const TRANSLATOR_OPTIONS = Object.freeze({ sourceLanguage: "en", targetLanguage: "hi" });
 
-const HINGLISH_SYSTEM_PROMPT = [
-  "You convert English text into natural, everyday Hinglish: Hindi written in Roman (Latin) letters,",
-  "mixed with common English words the way young Indians text and talk.",
-  "Example: \"Please save your work before closing the app.\" -> \"Please app band karne se pehle apna kaam save kar lo.\"",
-  "Keep names, brands, numbers, URLs, code and technical terms unchanged.",
-  "Never use Devanagari script. Never add explanations. Keep the meaning and tone exactly."
-].join(" ");
+const HINGLISH_SYSTEM_PROMPT = HINGLISH_STYLE;
 
 let baseSession = null;
 let translator = null;
@@ -76,7 +71,7 @@ export async function aiTranslateBatch(texts) {
   try {
     const schema = { type: "array", items: { type: "string" }, minItems: texts.length, maxItems: texts.length };
     const raw = await session.prompt(
-      `Convert each item of this JSON array to Hinglish. Reply with a JSON array of the same length and order.\n${JSON.stringify(texts)}`,
+      `Convert each item of this JSON array to casual Hinglish. Reply with a JSON array of the same length and order.\n${JSON.stringify(texts)}`,
       { responseConstraint: schema }
     );
     const parsed = JSON.parse(raw);

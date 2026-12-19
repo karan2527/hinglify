@@ -9,12 +9,13 @@ Hinglify is a Chrome extension that turns English webpages into natural **Hingli
 - **Word meaning**: select a word and click **✦ Meaning** (or right-click → *Hinglify: meaning*, or press `Alt+M`). You get the closest Hindi word, a Hinglish explanation, the English definition, examples, pronunciation and similar words.
 - **Selection to Hinglish**: select a sentence and click **Hinglish** to convert just that part.
 - **Always on for a site**: convert chosen sites automatically on every visit.
-- **Three free engines with automatic fallback**:
+- **Free engines with automatic fallback**:
+  0. Google Gemini with your own free API key: fastest, most natural casual Hinglish ("iss se hum ye samajhte hain ki…"), a whole page in seconds.
   1. Chrome's built-in on-device AI (Gemini Nano): best quality, free, private, offline, no limits.
   2. The free englishtohinglish.com API: no key, works on any computer (30 requests/minute).
   3. Chrome's built-in offline Translator (English → Hindi), romanized locally.
 - Saved translations, so pages you revisit don't use API calls again.
-- Modern glass UI with light and dark themes. Shortcuts: `Alt+H` (toggle page), `Alt+M` (meaning).
+- Black and grey glass UI with dark and light themes. Shortcuts: `Alt+H` (toggle page), `Alt+M` (meaning).
 
 ## Installation
 
@@ -22,7 +23,8 @@ Hinglify is a Chrome extension that turns English webpages into natural **Hingli
 2. Open `chrome://extensions/` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. Pin Hinglify, open any site, click the icon and switch on **Hinglish mode**.
-5. Optional, for the best quality: open **Settings** and click **Download on-device engines** (needs Chrome 138+ and a capable computer).
+5. Recommended: get a free key at https://aistudio.google.com/apikey, paste it in **Settings → Gemini API key** and click **Save key**.
+6. Optional, for offline use: open **Settings** and click **Download on-device engines** (needs Chrome 138+ and a capable computer).
 
 ## Project structure
 

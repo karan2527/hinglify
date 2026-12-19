@@ -60,8 +60,29 @@ async function init() {
   $("#bubble").checked = settings.selectionBubble;
   $("#everywhere").checked = settings.everywhere && await chrome.permissions.contains({ origins: ["<all_urls>"] });
   renderSites(settings.alwaysSites);
+  $("#gemini-key").value = settings.geminiKey;
+  showKeyState(settings.geminiKey);
   await showEngineStatus();
 }
+
+function showKeyState(key) {
+  const chip = $("#gemini-chip");
+  chip.textContent = key ? "Key saved" : "No key yet";
+  chip.dataset.state = key ? "available" : "unavailable";
+}
+
+$("#save-key").addEventListener("click", async () => {
+  const key = $("#gemini-key").value.trim();
+  await updateSettings({ geminiKey: key });
+  showKeyState(key);
+  if (!key) return setStatus("Key removed.");
+  setStatus("Key saved. Testing…");
+  try {
+    const response = await chrome.runtime.sendMessage({ type: MESSAGES.TRANSLATE, texts: ["From this we understand that the model works."] });
+    if (response?.error) throw new Error(response.error);
+    setStatus(`Working (${response.engine}): ${response.texts[0]}`);
+  } catch (error) { setStatus(`Error: ${error.message}`); }
+});
 
 document.querySelectorAll('input[name="engine"]').forEach((input) => {
   input.addEventListener("change", async () => {
@@ -102,7 +123,7 @@ $("#setup").addEventListener("click", async (event) => {
 $("#test").addEventListener("click", async () => {
   setStatus("Testing…");
   try {
-    const response = await chrome.runtime.sendMessage({ type: MESSAGES.TRANSLATE, texts: ["Please save your work before closing the app."] });
+    const response = await chrome.runtime.sendMessage({ type: MESSAGES.TRANSLATE, texts: ["From this we understand that the model works."] });
     if (response?.error) throw new Error(response.error);
     setStatus(`Result (${response.engine}): ${response.texts[0]}`);
   } catch (error) { setStatus(`Error: ${error.message}`); }

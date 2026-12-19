@@ -29,7 +29,10 @@ const DIGITS = "०१२३४५६७८९";
 // Common words whose everyday Hinglish spelling the rules can't guess.
 const COMMON = {
   "में": "mein", "मैं": "main", "नहीं": "nahi", "हूँ": "hoon", "हूं": "hoon",
-  "यह": "yeh", "वह": "voh", "कंपनी": "company", "ज़िंदगी": "zindagi", "जिंदगी": "zindagi",
+  "यह": "ye", "वह": "wo", "ये": "ye", "वो": "wo", "हम": "hum", "इस": "iss", "उस": "uss",
+  "इसलिए": "isliye", "क्यों": "kyun", "क्योंकि": "kyunki", "हमें": "hume", "हमारा": "humara", "हमारी": "humari",
+  "हमारे": "humare", "अपना": "apna", "अपनी": "apni", "अपने": "apne", "कृपया": "please", "उपयोग": "use",
+  "महत्वपूर्ण": "important", "जानकारी": "jaankari", "समझते": "samajhte", "कंपनी": "company", "ज़िंदगी": "zindagi", "जिंदगी": "zindagi",
   "और": "aur", "लिए": "liye", "किए": "kiye", "गए": "gaye", "दिए": "diye"
 };
 

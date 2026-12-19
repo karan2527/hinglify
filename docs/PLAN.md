@@ -10,7 +10,9 @@
 | Sarvam AI / Reverie / Google Cloud | Paid after free credits | Good | Credits | Server | Costs money at scale |
 | Self-hosted AI4Bharat IndicTrans2 + IndicXlit (open source) | Free software, you pay hosting | Good Hindi, then transliterate | Your server | Your server | Low, but you maintain a server |
 
-**Recommendation:** use Chrome's built-in on-device AI as the main engine, with the free englishtohinglish.com API as the fallback for computers that can't run it, and Chrome's offline Translator as the last resort. That is what the **Auto** engine does now. It costs nothing, has no rate limits for most users, keeps text private, and doesn't depend on any single small company.
+**Update (v0.3):** the free cloud API turned out slow (30 requests/minute means big pages take minutes) and its Hinglish is too formal. Hinglify now supports **Google Gemini with the user's own free key** (`gemini-flash-lite-latest`): it converts up to 40 text blocks per request, 4 requests at a time, in a casual WhatsApp-style Hinglish. With a key, Auto uses Gemini first. Free-tier caveat: Google may use the text sent to improve its products.
+
+**Original recommendation:** use Chrome's built-in on-device AI as the main engine, with the free englishtohinglish.com API as the fallback for computers that can't run it, and Chrome's offline Translator as the last resort. That is what the **Auto** engine does now. It costs nothing, has no rate limits for most users, keeps text private, and doesn't depend on any single small company.
 
 Hardware note: Gemini Nano needs Windows 10/11, macOS 13+, Linux or a Chromebook Plus, about 22 GB free disk, and a GPU with more than 4 GB VRAM (or 16 GB RAM and 4+ CPU cores). The Translator API works on more machines. If your users mostly have low-end laptops or phones, the cloud fallback will do most of the work, so keep the cache and rate limiter.
 

@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Hinglify",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turn any English webpage into natural Hinglish, and get word meanings in Hinglish and English.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "activeTab", "scripting", "contextMenus", "offscreen"],
-  "host_permissions": ["https://englishtohinglish.com/*", "https://api.dictionaryapi.dev/*"],
+  "host_permissions": ["https://englishtohinglish.com/*", "https://api.dictionaryapi.dev/*", "https://generativelanguage.googleapis.com/*"],
   "optional_host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background/service-worker.js",

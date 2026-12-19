@@ -17,6 +17,7 @@ export const MESSAGES = Object.freeze({
 
 export const ENGINES = Object.freeze({
   AUTO: "auto",
+  GEMINI: "gemini",
   AI: "ondevice-ai",
   CHROME_TRANSLATOR: "chrome-translator",
   CLOUD: "cloud"
@@ -24,6 +25,7 @@ export const ENGINES = Object.freeze({
 
 export const ENGINE_LABELS = Object.freeze({
   [ENGINES.AUTO]: "Auto",
+  [ENGINES.GEMINI]: "Gemini (free key)",
   [ENGINES.AI]: "On-device AI",
   [ENGINES.CHROME_TRANSLATOR]: "Chrome offline translator",
   [ENGINES.CLOUD]: "Free cloud API"
@@ -45,5 +47,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   engine: ENGINES.AUTO,
   selectionBubble: true,
   everywhere: false,
-  alwaysSites: []
+  alwaysSites: [],
+  geminiKey: "",
+  geminiModel: "gemini-flash-lite-latest"
 });

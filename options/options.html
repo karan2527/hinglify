@@ -13,10 +13,16 @@
       <span class="eyebrow">TRANSLATION ENGINE</span>
       <h2>How Hinglify translates</h2>
       <div class="engines" role="radiogroup" aria-label="Translation engine">
-        <label class="engine"><input type="radio" name="engine" value="auto"><span><b>Auto <em class="chip accent">Recommended</em></b><small>Uses on-device AI when your Chrome has it, otherwise the free cloud API, with the offline translator as a backup.</small></span></label>
+        <label class="engine"><input type="radio" name="engine" value="auto"><span><b>Auto <em class="chip accent">Recommended</em></b><small>Uses Gemini if you added a free key, otherwise on-device AI, then the free cloud API, with the offline translator as a backup.</small></span></label>
+        <label class="engine"><input type="radio" name="engine" value="gemini"><span><b>Gemini, free API key <em class="chip" id="gemini-chip">No key yet</em></b><small>Fastest and the most natural, casual Hinglish (“iss se hum ye samajhte hain ki…”). Converts a whole page in a few seconds. Needs a free key from Google AI Studio.</small></span></label>
         <label class="engine"><input type="radio" name="engine" value="ondevice-ai"><span><b>On-device AI <em class="chip" data-status="ai">checking…</em></b><small>Chrome's built-in Gemini Nano. Best, natural Hinglish. Free, private, offline, no limits. Needs a capable computer.</small></span></label>
         <label class="engine"><input type="radio" name="engine" value="chrome-translator"><span><b>Chrome offline translator <em class="chip" data-status="translator">checking…</em></b><small>Chrome's built-in English → Hindi translator, romanized on your device. Works on more computers; a bit more formal.</small></span></label>
         <label class="engine"><input type="radio" name="engine" value="cloud"><span><b>Free cloud API</b><small>englishtohinglish.com. No key needed. Page text is sent to their server. Limit 30 requests/minute.</small></span></label>
+      </div>
+      <div class="key-box">
+        <label for="gemini-key"><b>Gemini API key</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key →</a></label>
+        <div class="key-row"><input id="gemini-key" type="password" placeholder="Paste your key (starts with AIza…)" autocomplete="off" spellcheck="false"><button id="save-key" class="primary" type="button">Save key</button></div>
+        <small class="muted">Stored only in this browser. On Google's free tier, Google may use the text you send to improve its products, so avoid converting private pages with this engine.</small>
       </div>
       <div class="actions">
         <button id="setup" class="primary" type="button">Download on-device engines</button>
